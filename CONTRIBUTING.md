@@ -1,19 +1,21 @@
 # Contributing to Caelus
 
-Thank you for your interest in contributing to Caelus!
+Thank you for your interest in contributing to Caelus! We welcome contributions from the community to help build a private, local-first AI desktop companion.
 
-Caelus is an open-source, local-first personal AI desktop assistant engineered for Windows 10/11. We welcome community bug reports, feature proposals, documentation improvements, and pull requests.
+Caelus is an open-source project licensed under the MIT License. By contributing, you agree that your contributions will be licensed under its MIT License.
 
 ---
 
-## 1. Prerequisites & Development Environment
+## 1. Development Prerequisites
 
-Because Caelus integrates deeply with Windows platform APIs (`pywin32`, Windows Job Objects, DPAPI keyring, and PySide6), the development environment requires:
+Because Caelus integrates deeply with Windows platform APIs (`pywin32`, Windows Job Objects, and DPAPI keyring) and ships a Tauri v2 + Rust + React desktop app, the development environment requires:
 
-- **Operating System:** Windows 10 (Build 19041+) or Windows 11 64-bit.
-- **Python:** Python >= 3.10 (64-bit).
+- **Operating System:** Windows 10 or Windows 11 (64-bit).
+- **Python:** Python 3.11 or higher (Python 3.12+ recommended).
 - **Git:** Standard Git for Windows.
-- **Local LLM Runner (Optional but Recommended):** [Ollama](https://ollama.com/) running locally for live inference testing.
+- **Node.js:** Node.js 20+ (for the `desktop/` React frontend and its Node test runner).
+- **Rust:** A stable Rust toolchain (for the Tauri v2 desktop shell in `desktop/src-tauri/`).
+- **Local LLM (Optional for GUI):** [Ollama](https://ollama.com/) installed locally with a compatible model (e.g., `llama3.1:8b` or `qwen2.5:7b`).
 
 ---
 
@@ -21,7 +23,7 @@ Because Caelus integrates deeply with Windows platform APIs (`pywin32`, Windows 
 
 1. **Clone the Repository:**
    ```powershell
-   git clone https://github.com/sudhan-io/Caelusgit
+   git clone https://github.com/Sudhan-io/Caelus.git
    cd Caelus
    ```
 
@@ -60,6 +62,19 @@ pytest -q
 pytest tests/test_firewall_integration.py -v
 ```
 
+Desktop (Tauri + React) checks, from the repository root:
+
+```powershell
+# Rust unit tests for the Tauri shell
+cargo test --manifest-path desktop/src-tauri/Cargo.toml
+
+# Type-check and build the desktop frontend
+npm --prefix desktop run build
+
+# Desktop frontend unit tests
+node --test desktop/tests/markdown.test.mjs
+```
+
 Before submitting a pull request, ensure that **100% of tests pass** with zero failures or unexpected regressions.
 
 ---
@@ -68,11 +83,11 @@ Before submitting a pull request, ensure that **100% of tests pass** with zero f
 
 To maintain code quality and security boundaries:
 
-- **Security-First Architecture:** Any modifications involving tool execution, filesystem access, or external command execution must route through `ExecutionFirewall`, `WindowsPathGuard`, or `WindowsProcessGuard`. Never bypass security boundaries.
-- **Offline Test Integrity:** Tests must never make live external network calls (e.g., live Ollama or OpenRouter requests). Use mocks, test doubles, or loopback fixtures.
-- **No Hardcoded Secrets or Credentials:** Never commit live API keys, tokens, personal filesystem paths (`C:\Users\...`), or private credentials.
-- **Type Annotations & Documentation:** Provide Python type annotations (`typing`) and clear docstrings for public classes and functions.
-- **Platform Compatibility:** Maintain compatibility with Windows 10/11 64-bit and dynamic `onedir` packaging in `caelus.spec`.
+- **Security-First Architecture:** Any modifications involving tool execution, filesystem access, or external network calls must pass through `ExecutionFirewall` and respect permission gates. Never bypass confirmation dialogs for destructive actions.
+- **Offline Test Integrity:** Tests must never make live external network calls (e.g., live Ollama or cloud APIs) or access real user files. Use `tmp_path` and synthetic test fixtures.
+- **No Hardcoded Secrets or Credentials:** Never commit live API keys, tokens, personal filesystem paths, or private data. Use environment variables or the system keyring.
+- **Type Annotations & Documentation:** Provide Python type annotations (`typing`) and clear docstrings for all new functions, classes, and modules.
+- **Platform Compatibility:** Maintain compatibility with Windows 10/11 64-bit and dynamic `onedir` packaging (`caelus.spec`).
 
 ---
 
@@ -82,6 +97,7 @@ To maintain code quality and security boundaries:
    ```powershell
    git checkout -b feature/your-feature-name
    ```
+
 2. **Make Focused Changes:** Keep pull requests focused on a single issue, enhancement, or bugfix.
 3. **Verify Locally:**
    - Run the full test suite (`pytest`).
@@ -93,6 +109,6 @@ To maintain code quality and security boundaries:
 
 ---
 
-## 6. Security Vulnerabilities
+## 6. Security Issues
 
-If you discover a security vulnerability, please **do not open a public issue**. Follow the reporting procedure in [SECURITY.md](SECURITY.md) to disclose the issue privately.
+Please report any security vulnerabilities privately in accordance with our [SECURITY.md](SECURITY.md) policy rather than opening a public issue.
